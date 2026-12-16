@@ -5,17 +5,18 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Clinica_Viva_Bem.Models;
-using Web.Repository;
+using ClinicaVivaBem.Data;
+using ClinicaVivaBem.Models;
+using ClinicaVivaBem.Repositories;
 
-namespace Clinica_Viva_Bem.Controllers
+namespace ClinicaVivaBem.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        private readonly IPatientService _patientService;
+        private readonly IPatientRepository _patientService;
 
-        public HomeController(ILogger<HomeController> logger, IPatientService patient)
+        public HomeController(ILogger<HomeController> logger, IPatientRepository patient)
         {
             _logger = logger;
             this._patientService = patient;

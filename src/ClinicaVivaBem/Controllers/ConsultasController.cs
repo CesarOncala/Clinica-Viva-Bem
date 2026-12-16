@@ -1,20 +1,20 @@
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using Clinica_Viva_Bem.Models;
+using ClinicaVivaBem.Data;
+using ClinicaVivaBem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Web.Models.DataBaseModels;
-using Web.Repository;
+using ClinicaVivaBem.Repositories;
 
-namespace Clinica_Viva_Bem.Controllers
+namespace ClinicaVivaBem.Controllers
 {
     public class ConsultasController : Controller
     {
-        private readonly IConsultaService _consulta;
-        private readonly IDoctorService _doctor;
-        private readonly IPatientService _patient;
-        public ConsultasController(IConsultaService consulta, IDoctorService doctor, IPatientService patient)
+        private readonly IConsultaRepository _consulta;
+        private readonly IDoctorRepository _doctor;
+        private readonly IPatientRepository _patient;
+        public ConsultasController(IConsultaRepository consulta, IDoctorRepository doctor, IPatientRepository patient)
         {
             this._doctor = doctor;
             this._patient = patient;
@@ -89,7 +89,7 @@ namespace Clinica_Viva_Bem.Controllers
 
 
         [HttpGet]
-        public IActionResult List(ConsultationTableFiltes filters)
+        public IActionResult List(ConsultationTableFilters filters)
         {
             var p = this._consulta.List(filters);
 

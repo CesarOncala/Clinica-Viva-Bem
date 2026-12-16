@@ -41,14 +41,14 @@
                 <div class="form-group">
                     @Html.LabelFor(o=> o.DoctorId)
                     @Html.DropDownListFor(o=> o.DoctorId, new List<SelectListItem>(){
-                new SelectListItem(){ Value = Model.DoctorId.ToString(), Text = Model.Doctor.Name}
+                new SelectListItem(){ Value = Model.DoctorId.ToString(), Text = Model.Doctor?.Name}
                 })
                     @Html.ValidationMessageFor(o=> o.DoctorId ,"", new { @class = "text-danger" })
                 </div>
                 <div class="form-group">
                     @Html.LabelFor(o=> o.PatientId)
                     @Html.DropDownListFor(o=> o.PatientId, new List<SelectListItem>(){
-                new SelectListItem(){Value = Model.PatientId.ToString(), Text = Model.Patient.Name}
+                new SelectListItem(){Value = Model.PatientId.ToString(), Text = Model.Patient?.Name}
                 })
                     @Html.ValidationMessageFor(o=> o.PatientId ,"", new { @class = "text-danger" })
                 </div>

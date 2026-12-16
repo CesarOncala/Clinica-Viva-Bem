@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Clinica_Viva_Bem.Models;
-using Web.Repository.Base;
+using ClinicaVivaBem.Data;
+using ClinicaVivaBem.Models;
+using ClinicaVivaBem.Repositories.Base;
 
-namespace Web.Repository
+namespace ClinicaVivaBem.Repositories
 {
-    public class DoctorRepository : Repository<Doctor>, IDoctorService
+    public class DoctorRepository : Repository<Doctor>, IDoctorRepository
     {
             public DoctorRepository(DataBaseContext context) : base(context) { }
 

@@ -1,18 +1,19 @@
 ﻿using System.Threading.Tasks;
-using Clinica_Viva_Bem.Models;
+using ClinicaVivaBem.Data;
+using ClinicaVivaBem.Models;
 using Microsoft.AspNetCore.Mvc;
-using Web.Repository;
+using ClinicaVivaBem.Repositories;
 using System.Net;
 using System;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace Clinica_Viva_Bem.Controllers
+namespace ClinicaVivaBem.Controllers
 {
     public class DoctorController : Controller
     {
-        private readonly IDoctorService _doctorService;
-        public DoctorController(IDoctorService doctor)
+        private readonly IDoctorRepository _doctorService;
+        public DoctorController(IDoctorRepository doctor)
         {
             this._doctorService = doctor;
         }

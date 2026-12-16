@@ -1,23 +1,20 @@
-
-
 using System.ComponentModel.DataAnnotations;
-using Clinica_Viva_Bem;
-using Clinica_Viva_Bem.Enums;
+using ClinicaVivaBem.Enums;
 
-namespace Clinica_Viva_Bem.Models
+namespace ClinicaVivaBem.Models;
+
+public class Doctor : BaseModel
 {
-    public class Doctor : BaseModel
-    {
-        [StringLength(13,MinimumLength =11,ErrorMessage ="Maximum length is 13 and Minimum are so 11")]
-        [Display(Name = "Telefone")]
-        [DataType(DataType.PhoneNumber)]
-        [Required(ErrorMessage = "O campo telefone é obrigatório")]
-        public string Phone { get; set; }
+    [StringLength(13, MinimumLength = 11, ErrorMessage = "O telefone deve ter entre 11 e 13 caracteres")]
+    [Display(Name = "Telefone")]
+    [DataType(DataType.PhoneNumber)]
+    [Required(ErrorMessage = "O campo telefone é obrigatório")]
+    public string Phone { get; set; } = string.Empty;
 
-        [StringLength(32,MinimumLength =5,ErrorMessage ="Type a name with mininum 5 characters")]
-        [Display(Name = "Nome Completo")]
-        [Required(ErrorMessage = "O nome é obrigatório!")]
-        public string Name { get; set; }
-        public Especialidade Especialidade { get; set; }
-    }
+    [StringLength(32, MinimumLength = 5, ErrorMessage = "O nome deve ter entre 5 e 32 caracteres")]
+    [Display(Name = "Nome Completo")]
+    [Required(ErrorMessage = "O nome é obrigatório!")]
+    public string Name { get; set; } = string.Empty;
+
+    public Especialidade Especialidade { get; set; }
 }

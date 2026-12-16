@@ -1,11 +1,12 @@
 using System.Collections.Generic;
-using Clinica_Viva_Bem.Models;
+using ClinicaVivaBem.Data;
+using ClinicaVivaBem.Models;
 using System.Linq;
 using System;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 
-namespace Web.Repository.Base
+namespace ClinicaVivaBem.Repositories.Base
 {
     public class Repository<T> : IRepository<T> where T : BaseModel
     {
@@ -14,25 +15,20 @@ namespace Web.Repository.Base
         {
             this._context = context;
         }
-
-        public Repository()
-        {
-
-        }
-        public IEnumerable<T> GetByFilter(Func<T, bool> filter, string [] Includes = null) {
+        public IEnumerable<T> GetByFilter(Func<T, bool> filter, string[]? Includes = null) {
             
             var result = this.getIncludes(Includes);
               return  result.Where(filter); 
         }
 
-        public async Task<T> GetById(int Id, string[] Includes = null)
+        public async Task<T?> GetById(int Id, string[]? Includes = null)
         {
             var result = this.getIncludes(Includes);
             return await result.FirstOrDefaultAsync(o => o.Id == Id);
 
         }
 
-        private IQueryable<T> getIncludes(string[] Includes)
+        private IQueryable<T> getIncludes(string[]? Includes)
         {
             var _resetSet = this._context.Set<T>().AsNoTracking().AsQueryable();
 
@@ -41,7 +37,7 @@ namespace Web.Repository.Base
 
             return _resetSet;
         }
-        public async Task<IEnumerable<T>> GetAll(string[] Includes = null)
+        public async Task<IEnumerable<T>> GetAll(string[]? Includes = null)
         {
             var result = this.getIncludes(Includes);
 
@@ -72,7 +68,7 @@ namespace Web.Repository.Base
         {
             try
             {
-                this._context.Remove(await this.GetById(id));
+                this._context.Remove((await this.GetById(id))!);
                 await this._context.SaveChangesAsync();
                 return true;
             }
