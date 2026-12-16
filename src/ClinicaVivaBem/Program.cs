@@ -1,5 +1,6 @@
 using ClinicaVivaBem.Data;
 using ClinicaVivaBem.Repositories;
+using ClinicaVivaBem.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,8 @@ builder.Services.AddDbContext<DataBaseContext>(options => options.UseMySQL(conne
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IConsultaRepository, ConsultaRepository>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

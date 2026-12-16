@@ -1,5 +1,6 @@
 using ClinicaVivaBem.Models;
 using ClinicaVivaBem.Repositories;
+using ClinicaVivaBem.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicaVivaBem.Controllers;
@@ -7,7 +8,8 @@ namespace ClinicaVivaBem.Controllers;
 public class ConsultasController(
     IConsultaRepository consultas,
     IDoctorRepository doctors,
-    IPatientRepository patients) : Controller
+    IPatientRepository patients,
+    IAppointmentService appointments) : Controller
 {
     public IActionResult Index()
     {
@@ -33,15 +35,14 @@ public class ConsultasController(
     [HttpPost]
     public async Task<IActionResult> EditConsulta(Consulta consulta)
     {
-        var sameDay = await consultas.GetByFilter(o =>
-            o.Id != consulta.Id
-            && o.DoctorId == consulta.DoctorId
-            && o.Date.Date == consulta.Date.Date);
+        if (!ModelState.IsValid)
+        {
+            var error = ModelState.Values.SelectMany(o => o.Errors).Select(o => o.ErrorMessage).FirstOrDefault(m => !string.IsNullOrEmpty(m));
+            return Json(new { success = false, message = error ?? "Dados inválidos." });
+        }
 
-        if (sameDay.Count >= 2)
-            return Json(new { success = false, message = "This Doctor have two consultations in this day!" });
-
-        return Json(new { success = await consultas.Save(consulta) });
+        var result = await appointments.Save(consulta);
+        return Json(new { success = result.Success, message = result.Error });
     }
 
     [HttpGet]
