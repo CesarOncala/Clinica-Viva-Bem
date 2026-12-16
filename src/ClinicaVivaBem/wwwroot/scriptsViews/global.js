@@ -1,7 +1,12 @@
 // #region Consts
+
+// "/Doctor", "/Doctor/" and "/Doctor/Index" all resolve to "/Doctor", so action URLs
+// never end up as "/Doctor/Index/List" (which routing would treat as Index with id=List).
+const controllerPath = "/" + (window.location.pathname.split("/").filter(Boolean)[0] || "Home");
+
 const getModal = (ActionName, contentSelector, formData, method, funcAfterLoad) => {
 
-    fetch(`${window.location.pathname}/${ActionName}`, {
+    fetch(`${controllerPath}/${ActionName}`, {
         method: method == null ? "POST" : method,
         body: formData
     }).then(result => result.text())
@@ -19,7 +24,7 @@ const getModal = (ActionName, contentSelector, formData, method, funcAfterLoad) 
 
 const SendFecthRequest = (ActionName, method, data, successFunc, errorFunc, completeFunc) => {
 
-    let url = !ActionName.includes("/") ? `${window.location.pathname}/${ActionName}` : ActionName
+    let url = !ActionName.includes("/") ? `${controllerPath}/${ActionName}` : ActionName
     fetch(url, {
         method: method,
         body: data,
@@ -35,7 +40,7 @@ const SendFecthRequest = (ActionName, method, data, successFunc, errorFunc, comp
 const DataTable = (selector, ActionName, completeFunc, data) => {
     return $(selector).DataTable({
         ajax: {
-            url: `${window.location.pathname}/${ActionName}`,
+            url: `${controllerPath}/${ActionName}`,
             method: "GET",
             async: true,
             "data": data == null ? 
@@ -44,6 +49,12 @@ const DataTable = (selector, ActionName, completeFunc, data) => {
         },
         width: 100,
         "bProcessing": true,
+        // Render every cell as plain text (names are user input) except the last one,
+        // which holds the action buttons built by the server.
+        columnDefs: [
+            { targets: -1, render: (data) => data },
+            { targets: "_all", render: $.fn.dataTable.render.text() }
+        ],
         dom: 'Bfrtip',
         buttons: [  
             {

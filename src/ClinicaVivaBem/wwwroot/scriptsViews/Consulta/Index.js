@@ -5,7 +5,7 @@ const select2config = (typeSearch) => {
         placeholder: 'Type Here',
         allowClear: true,
         ajax: {
-            url: window.location.pathname + "/GetSelectOptions",
+            url: `${controllerPath}/GetSelectOptions`,
             delay: 250,
             data: function (params) {
                 var query = {
