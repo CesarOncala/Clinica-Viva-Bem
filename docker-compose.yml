@@ -1,0 +1,43 @@
+# Usage: cp .env.example .env  (then edit the passwords)  &&  docker compose up --build
+# App: http://localhost:8080 (APP_PORT)  -  MySQL: localhost:3306 (MYSQL_PORT)
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-clinicavivabem}
+      MYSQL_USER: ${MYSQL_USER:-clinica}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # TCP (127.0.0.1), not the socket: during first-run initialisation MySQL
+      # only listens on the socket, so this stays unhealthy until it is really ready.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: "Server=db;Port=3306;Database=${MYSQL_DATABASE:-clinicavivabem};User=${MYSQL_USER:-clinica};Password=${MYSQL_PASSWORD};AllowPublicKeyRetrieval=True"
+      # Applies the EF Core migrations when the container starts.
+      Database__MigrateOnStartup: "true"
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  mysql-data:
