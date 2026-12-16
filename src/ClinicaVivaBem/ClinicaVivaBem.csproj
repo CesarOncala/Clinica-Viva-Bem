@@ -3,6 +3,7 @@
   <PropertyGroup>
     <RootNamespace>ClinicaVivaBem</RootNamespace>
     <AssemblyName>ClinicaVivaBem</AssemblyName>
+    <UserSecretsId>clinica-viva-bem-5f0f6c1e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
