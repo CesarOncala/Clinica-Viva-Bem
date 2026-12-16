@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ClinicaVivaBem/ClinicaVivaBem.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClinicaVivaBem.Tests/ClinicaVivaBem.Tests.csproj" />
+  </Folder>
 </Solution>
