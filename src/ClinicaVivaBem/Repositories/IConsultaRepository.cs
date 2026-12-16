@@ -1,13 +1,10 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using ClinicaVivaBem.Data;
 using ClinicaVivaBem.Models;
 using ClinicaVivaBem.Repositories.Base;
 
-namespace ClinicaVivaBem.Repositories
+namespace ClinicaVivaBem.Repositories;
+
+public interface IConsultaRepository : IRepository<Consulta>
 {
-    public interface IConsultaRepository : IRepository<Consulta>
-    {
-       IEnumerable<object> List(ConsultationTableFilters filters);
-    }
+    /// <summary>Appointments (with doctor and patient loaded) matching the listing filters, ordered by date.</summary>
+    Task<IReadOnlyList<Consulta>> Search(ConsultationTableFilters filters);
 }

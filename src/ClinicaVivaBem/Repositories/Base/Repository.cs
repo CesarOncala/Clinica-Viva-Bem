@@ -1,81 +1,66 @@
-using System.Collections.Generic;
+using System.Linq.Expressions;
 using ClinicaVivaBem.Data;
 using ClinicaVivaBem.Models;
-using System.Linq;
-using System;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
 
-namespace ClinicaVivaBem.Repositories.Base
+namespace ClinicaVivaBem.Repositories.Base;
+
+public class Repository<T>(DataBaseContext context) : IRepository<T> where T : BaseModel
 {
-    public class Repository<T> : IRepository<T> where T : BaseModel
+    protected DataBaseContext Context { get; } = context;
+
+    protected DbSet<T> Set => Context.Set<T>();
+
+    public async Task<IReadOnlyList<T>> GetByFilter(Expression<Func<T, bool>> filter, params string[] includes)
+        => await Query(includes).Where(filter).ToListAsync();
+
+    public Task<T?> GetById(int id, params string[] includes)
+        => Query(includes).FirstOrDefaultAsync(o => o.Id == id);
+
+    public async Task<IReadOnlyList<T>> GetAll(params string[] includes)
+        => await Query(includes).ToListAsync();
+
+    public async Task<bool> Save(T entity)
     {
-        private readonly DataBaseContext _context;
-        public Repository(DataBaseContext context)
+        var now = DateTime.Now;
+
+        if (entity.Id == 0)
         {
-            this._context = context;
+            entity.DateCreate = now;
+            entity.LastUpdate = now;
+            await Set.AddAsync(entity);
         }
-        public IEnumerable<T> GetByFilter(Func<T, bool> filter, string[]? Includes = null) {
-            
-            var result = this.getIncludes(Includes);
-              return  result.Where(filter); 
-        }
-
-        public async Task<T?> GetById(int Id, string[]? Includes = null)
+        else
         {
-            var result = this.getIncludes(Includes);
-            return await result.FirstOrDefaultAsync(o => o.Id == Id);
-
-        }
-
-        private IQueryable<T> getIncludes(string[]? Includes)
-        {
-            var _resetSet = this._context.Set<T>().AsNoTracking().AsQueryable();
-
-            if (Includes != null)
-                Includes.ToList().ForEach(include => _resetSet = _resetSet.Include(include));
-
-            return _resetSet;
-        }
-        public async Task<IEnumerable<T>> GetAll(string[]? Includes = null)
-        {
-            var result = this.getIncludes(Includes);
-
-            return await result.ToListAsync();
-        }
-
-        public async Task<bool> Save(T entity)
-        {
-            if (entity.Id == 0)
-            {
-                entity.DateCreate = DateTime.Now;
-                entity.LastUpdate = DateTime.Now;
-                await this._context.Set<T>().AddAsync(entity);
-            }
-            else
-            {
-                entity.LastUpdate = DateTime.Now;
-                this._context.Set<T>().Update(entity);
-            }
-
-
-
-
-            return await this._context.SaveChangesAsync() > 0;
-        }
-
-        public async Task<bool> Delete(int id)
-        {
-            try
-            {
-                this._context.Remove((await this.GetById(id))!);
-                await this._context.SaveChangesAsync();
-                return true;
-            }
-            catch (Exception)
-            {
+            if (!await Set.AnyAsync(o => o.Id == entity.Id))
                 return false;
-            }
+
+            entity.LastUpdate = now;
+            var entry = Set.Update(entity);
+
+            // The edit forms do not always post DateCreate back; never overwrite it on update.
+            entry.Property(o => o.DateCreate).IsModified = false;
         }
+
+        return await Context.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> Delete(int id)
+    {
+        var entity = await Set.FindAsync(id);
+        if (entity is null)
+            return false;
+
+        Set.Remove(entity);
+        await Context.SaveChangesAsync();
+        return true;
+    }
+
+    protected IQueryable<T> Query(params string[] includes)
+    {
+        IQueryable<T> query = Set.AsNoTracking();
+        foreach (var include in includes)
+            query = query.Include(include);
+        return query;
     }
 }

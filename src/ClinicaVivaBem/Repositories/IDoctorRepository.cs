@@ -1,13 +1,10 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using ClinicaVivaBem.Data;
 using ClinicaVivaBem.Models;
 using ClinicaVivaBem.Repositories.Base;
 
-namespace ClinicaVivaBem.Repositories
+namespace ClinicaVivaBem.Repositories;
+
+public interface IDoctorRepository : IRepository<Doctor>
 {
-    public interface IDoctorRepository : IRepository<Doctor>
-    {
-        Task<IEnumerable<object>> List();
-    }
+    /// <summary>Case-insensitive name search used by the Select2 autocomplete.</summary>
+    Task<IReadOnlyList<Doctor>> SearchByName(string term, int take = 20);
 }

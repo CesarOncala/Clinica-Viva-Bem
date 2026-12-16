@@ -1,30 +1,20 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using ClinicaVivaBem.Data;
 using ClinicaVivaBem.Models;
 using ClinicaVivaBem.Repositories.Base;
+using Microsoft.EntityFrameworkCore;
 
-namespace ClinicaVivaBem.Repositories
+namespace ClinicaVivaBem.Repositories;
+
+public class PatientRepository(DataBaseContext context) : Repository<Patient>(context), IPatientRepository
 {
-    public class PatientRepository :  Repository<Patient>, IPatientRepository
+    public async Task<IReadOnlyList<Patient>> SearchByName(string term, int take = 20)
     {
-        public PatientRepository(DataBaseContext context) : base(context) {}
-        public async Task<IEnumerable<object>> List()
-        {
-            var data =   await this.GetAll();
+        var normalized = (term ?? string.Empty).Trim().ToLower();
 
-            return data.Select(o=> new object[]{
-                o.Id,
-                o.Name,
-                o.Address,
-                o.BirthDay.ToString("dd/MM/yyyy HH:mm:ss"),
-                o.PhoneNumber,
-                o.DateCreate.ToString("dd/MM/yyyy HH:mm:ss"),
-                 string.Format("<button data-id='{0}' class='btn btn-primary btnEdit'> Edit </button>" +
-                 "<button data-id='{0}' class='btn btn-danger btnDelete'> Delete </button>",o.Id)
-            });
-        }
+        return await Set.AsNoTracking()
+            .Where(o => o.Name.ToLower().Contains(normalized))
+            .OrderBy(o => o.Name)
+            .Take(take)
+            .ToListAsync();
     }
 }
